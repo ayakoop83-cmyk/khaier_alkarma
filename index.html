@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة خير الكرمة — لمزارعي وتجار ورق العنب الفرنسي</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
+    :root {
+      --vine-dark: #103b27;
+      --vine-main: #185738;
+      --vine-light: #257a4f;
+      --gold-main: #d4a024;
+      --gold-soft: #f5e6be;
+      --cream-bg: #f6f8f5;
+    }
+    body {
+      font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+      background-color: var(--cream-bg);
+      color: #1a2e22;
+      overflow-x: hidden;
+    }
+    .hero-bg {
+      background: linear-gradient(125deg, #0d3321 0%, #165134 55%, #1f6d46 100%);
+    }
+    .tab-active {
+      background-color: #185738;
+      color: #ffffff;
+    }
+    .card-shadow {
+      box-shadow: 0 4px 20px -4px rgba(16, 59, 39, 0.08);
+    }
+    .modal-backdrop {
+      background: rgba(10, 28, 19, 0.62);
+      backdrop-filter: blur(3px);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-xl text-white font-semibold shadow-xl text-sm transition-all max-w-[92vw] text-center"></div>
+
+  <!-- Top Navbar -->
+  <header class="bg-white/95 backdrop-blur sticky top-0 z-40 border-b border-emerald-100">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <button type="button" id="brandHomeBtn" class="flex items-center gap-2.5 text-right focus:outline-none">
+        <span class="w-10 h-10 rounded-xl bg-emerald-900 flex items-center justify-center shrink-0 shadow-sm">
+          <svg viewBox="0 0 32 32" class="w-6 h-6" fill="none" aria-hidden="true">
+            <path d="M16 4C14 8 10 9 7 9C8 13 6 16 4 18C8 20 10 22 15 24V28H17V24C22 22 24 20 28 18C26 16 24 13 25 9C22 9 18 8 16 4Z" fill="#4ade80"/>
+            <path d="M16 6V24M16 14L11 11M16 17L21 13" stroke="#d4a024" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <div>
+          <div class="font-extrabold text-lg leading-tight text-emerald-950">منصة خير الكرمة</div>
+          <div class="text-[11px] text-emerald-700 font-semibold">بورصة ومزادات ورق العنب الفرنسي</div>
+        </div>
+      </button>
+
+      <nav class="hidden md:flex items-center gap-1.5" aria-label="التنقل الرئيسي">
+        <button type="button" data-nav="prices" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold text-emerald-900 hover:bg-emerald-50 transition">الأسعار اليومية</button>
+        <button type="button" data-nav="auctions" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold text-emerald-900 hover:bg-emerald-50 transition">المزادات</button>
+        <button type="button" data-nav="market" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold text-emerald-900 hover:bg-emerald-50 transition">الغراس والخدمات</button>
+        <button type="button" data-nav="ledger" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold text-emerald-900 hover:bg-emerald-50 transition">دفتر الفلاح</button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <span id="dbStatusBadge" class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+          <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+          <span>جاري الاتصال...</span>
+        </span>
+        <button type="button" id="refreshAllBtn" title="تحديث البيانات" class="p-2 rounded-xl bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Tabs -->
+    <div class="md:hidden border-t border-emerald-50 px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <button type="button" data-nav="prices" class="nav-btn shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-900">الأسعار اليومية</button>
+      <button type="button" data-nav="auctions" class="nav-btn shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-900">المزادات</button>
+      <button type="button" data-nav="market" class="nav-btn shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-900">الغراس والخدمات</button>
+      <button type="button" data-nav="ledger" class="nav-btn shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-900">دفتر الفلاح</button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-bg text-white relative overflow-hidden">
+    <div class="max-w-6xl mx-auto px-4 py-8 md:py-12 relative z-10">
+      <div class="grid md:grid-cols-12 gap-6 items-center">
+        <div class="md:col-span-7 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-bold text-amber-300">
+            <i data-lucide="sprout" class="w-3.5 h-3.5"></i>
+            <span>منصة مجانية 100% لأهل القرية</span>
+          </div>
+          <h1 class="text-3xl md:text-5xl font-black leading-tight">
+            منصة <span class="text-amber-400">خير الكرمة</span>
+          </h1>
+          <p class="text-emerald-100 text-sm md:text-base max-w-xl leading-relaxed">
+            المنصة الرقمية الأولى لمزارعي وتجار ورق العنب الفرنسي: تابع أسعار المعتمدين يومياً، اعرض محصولك بالمزاد لأعلى سعر، وتواصل مباشرة مع أصحاب الغراس وعمال القطف وسيارات النقل.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-1">
+            <button type="button" id="heroPricesBtn" class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold text-sm shadow-md transition flex items-center gap-2">
+              <i data-lucide="trending-up" class="w-4 h-4"></i>
+              <span>أسعار اليوم</span>
+            </button>
+            <button type="button" id="heroAddAuctionBtn" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/30 font-bold text-sm transition flex items-center gap-2">
+              <i data-lucide="gavel" class="w-4 h-4"></i>
+              <span>اعرض محصولك بالمزاد</span>
+            </button>
+            <button type="button" id="heroAddListingBtn" class="px-4 py-3 rounded-xl bg-emerald-800/80 hover:bg-emerald-700 text-emerald-100 border border-emerald-500/40 font-bold text-sm transition flex items-center gap-2">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>إضافة إعلان غراس/خدمات</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Stats & Weather Mini Card -->
+        <div class="md:col-span-5 grid grid-cols-2 gap-3">
+          <div class="bg-white/10 backdrop-blur rounded-2xl p-4 border border-white/15">
+            <div class="text-emerald-200 text-xs font-semibold">أسعار المعتمدين</div>
+            <div id="statPrices" class="text-2xl font-black mt-1 text-white">0</div>
+            <div class="text-[11px] text-amber-300 mt-0.5">تحديث يومي مباشر</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur rounded-2xl p-4 border border-white/15">
+            <div class="text-emerald-200 text-xs font-semibold">المزادات النشطة</div>
+            <div id="statAuctions" class="text-2xl font-black mt-1 text-white">0</div>
+            <div class="text-[11px] text-emerald-300 mt-0.5">مزايدة فورية</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur rounded-2xl p-4 border border-white/15">
+            <div class="text-emerald-200 text-xs font-semibold">سوق الغراس والخدمات</div>
+            <div id="statListings" class="text-2xl font-black mt-1 text-white">0</div>
+            <div class="text-[11px] text-emerald-200 mt-0.5">إعلان متاح</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur rounded-2xl p-4 border border-white/15">
+            <div class="text-emerald-200 text-xs font-semibold flex items-center justify-between">
+              <span>طقس القرية</span>
+              <i data-lucide="cloud-sun" class="w-4 h-4 text-amber-300"></i>
+            </div>
+            <div id="weatherTemp" class="text-2xl font-black mt-1 text-white">--°</div>
+            <div id="weatherTip" class="text-[11px] text-emerald-100 mt-0.5 truncate">جاري تحميل الطقس...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl w-full mx-auto px-4 py-7 flex-1 space-y-8">
+
+    <!-- Section 1: Daily Prices -->
+    <section id="sec-prices" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl md:text-2xl font-extrabold text-emerald-950 flex items-center gap-2">
+            <i data-lucide="bar-chart-3" class="w-6 h-6 text-emerald-700"></i>
+            <span>بورصة أسعار المعتمدين اليوم</span>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">تحديث مباشر</span>
+          </h2>
+          <p class="text-xs text-slate-600 mt-0.5">مقارنة أسعار الشراء اليومية للكيلو مع تواصل مباشر عبر واتساب</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="priceSearchInput" type="text" placeholder="ابحث باسم المعتمد أو المنطقة..." class="px-3.5 py-2 rounded-xl border border-emerald-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 w-full sm:w-56" />
+          <select id="priceGradeFilter" class="px-3 py-2 rounded-xl border border-emerald-200 bg-white text-sm font-semibold text-emerald-900 focus:outline-none">
+            <option value="all">كل الأصناف</option>
+            <option value="نخب أول">نخب أول</option>
+            <option value="ممتاز">ممتاز</option>
+            <option value="نخب ثاني">نخب ثاني</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl card-shadow border border-emerald-100 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-right border-collapse">
+            <thead>
+              <tr class="bg-emerald-50/80 text-emerald-950 text-xs md:text-sm border-b border-emerald-100">
+                <th class="py-3.5 px-4 font-extrabold">المعتمد / التاجر</th>
+                <th class="py-3.5 px-4 font-extrabold">المنطقة</th>
+                <th class="py-3.5 px-4 font-extrabold">الصنف</th>
+                <th class="py-3.5 px-4 font-extrabold">السعر / كغ</th>
+                <th class="py-3.5 px-4 font-extrabold">الحالة</th>
+                <th class="py-3.5 px-4 font-extrabold text-center">تواصل</th>
+              </tr>
+            </thead>
+            <tbody id="pricesTableBody" class="divide-y divide-emerald-50 text-sm">
+              <tr>
+                <td colspan="6" class="py-10 text-center text-slate-500">جاري تحميل أسعار اليوم من قاعدة البيانات...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Live Auctions -->
+    <section id="sec-auctions" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl md:text-2xl font-extrabold text-emerald-950 flex items-center gap-2">
+            <i data-lucide="gavel" class="w-6 h-6 text-amber-600"></i>
+            <span>مزاد القطاف المباشر</span>
+          </h2>
+          <p class="text-xs text-slate-600 mt-0.5">يعرض الفلاح كميته ويتنافس المعتمدون والتجار على تقديم أعلى سعر</p>
+        </div>
+        <button type="button" id="openAuctionModalBtn" class="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition inline-flex items-center justify-center gap-2">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>اعرض محصولك بالمزاد</span>
+        </button>
+      </div>
+
+      <div id="auctionsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="col-span-full bg-white rounded-2xl p-8 text-center text-slate-500 border border-emerald-100">
+          جاري تحميل المزادات...
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Market & Services -->
+    <section id="sec-market" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl md:text-2xl font-extrabold text-emerald-950 flex items-center gap-2">
+            <i data-lucide="store" class="w-6 h-6 text-emerald-700"></i>
+            <span>سوق الغراس والأراضي والخدمات</span>
+          </h2>
+          <p class="text-xs text-slate-600 mt-0.5">غراس عنب فرنسي، تضمين أراضي وشراكات، فرق قطف، وسيارات نقل</p>
+        </div>
+        <button type="button" id="openListingModalBtn" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold text-sm shadow-sm transition inline-flex items-center justify-center gap-2">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>أضف إعلاناً مجاناً</span>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap gap-2" id="marketFilterTabs">
+        <button type="button" data-cat="all" class="cat-btn tab-active px-4 py-2 rounded-xl text-xs font-bold transition border border-emerald-200">الكل</button>
+        <button type="button" data-cat="seedlings" class="cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-emerald-900 hover:bg-emerald-50 transition border border-emerald-200">🌱 الغراس</button>
+        <button type="button" data-cat="land" class="cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-emerald-900 hover:bg-emerald-50 transition border border-emerald-200">🏞️ الأراضي والشراكات</button>
+        <button type="button" data-cat="workers" class="cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-emerald-900 hover:bg-emerald-50 transition border border-emerald-200">🧑‍🌾 عمال القطف</button>
+        <button type="button" data-cat="transport" class="cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-emerald-900 hover:bg-emerald-50 transition border border-emerald-200">🚚 سيارات النقل</button>
+      </div>
+
+      <div id="listingsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="col-span-full bg-white rounded-2xl p-8 text-center text-slate-500 border border-emerald-100">
+          جاري تحميل الإعلانات...
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Farmer Private Accounting Ledger & Weather Advice -->
+    <section id="sec-ledger" class="space-y-4">
+      <div>
+        <h2 class="text-xl md:text-2xl font-extrabold text-emerald-950 flex items-center gap-2">
+          <i data-lucide="calculator" class="w-6 h-6 text-emerald-700"></i>
+          <span>دفتر حسابات الفلاح الشخصي</span>
+          <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900">خاص على جهازك فقط</span>
+        </h2>
+        <p class="text-xs text-slate-600 mt-0.5">سجّل مبيعاتك ومصاريف الموسم لتحسب صافي ربحك تلقائياً دون أن يطلع عليها أحد</p>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 bg-white rounded-2xl p-5 card-shadow border border-emerald-100 space-y-4">
+          <h3 class="font-extrabold text-emerald-950 text-base">إضافة عملية جديدة</h3>
+          <form id="ledgerForm" class="space-y-3">
+            <div class="grid grid-cols-2 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="entryType" value="income" checked class="peer sr-only" />
+                <div class="text-center py-2.5 rounded-xl border border-emerald-200 font-bold text-sm peer-checked:bg-emerald-700 peer-checked:text-white peer-checked:border-emerald-700 transition">مبيعات (+)</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="entryType" value="expense" class="peer sr-only" />
+                <div class="text-center py-2.5 rounded-xl border border-rose-200 font-bold text-sm peer-checked:bg-rose-600 peer-checked:text-white peer-checked:border-rose-600 transition">مصاريف (-)</div>
+              </label>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">البيان (مثلاً: بيع 80 كغ أو أجرة عمال)</label>
+              <input id="ledgerNote" type="text" required placeholder="اكتب وصفاً مختصراً..." class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">المبلغ (ل.س)</label>
+              <input id="ledgerAmount" type="number" min="1" required placeholder="مثلاً: 450000" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-sm transition">
+              حفظ في الدفتر
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-2xl p-5 card-shadow border border-emerald-100 flex flex-col justify-between space-y-4">
+          <div class="grid grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-100">
+              <div class="text-xs text-emerald-800 font-bold">إجمالي المبيعات</div>
+              <div id="ledgerTotalIncome" class="text-lg md:text-xl font-black text-emerald-900 mt-1">0 ل.س</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-100">
+              <div class="text-xs text-rose-800 font-bold">إجمالي المصاريف</div>
+              <div id="ledgerTotalExpense" class="text-lg md:text-xl font-black text-rose-700 mt-1">0 ل.س</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+              <div class="text-xs text-amber-900 font-bold">صافي الربح</div>
+              <div id="ledgerNetProfit" class="text-lg md:text-xl font-black text-amber-950 mt-1">0 ل.س</div>
+            </div>
+          </div>
+
+          <div class="space-y-2 max-h-60 overflow-y-auto pr-1" id="ledgerList">
+            <div class="text-center text-slate-400 text-sm py-6">لا توجد عمليات مسجلة بعد. ابدأ بتسجيل أول بيع أو مصروف.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-emerald-950 text-emerald-100 mt-10">
+    <div class="max-w-6xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+      <div class="font-bold text-sm text-white">منصة خير الكرمة — لخدمة مزارعي ورق العنب الفرنسي</div>
+      <div class="text-emerald-300">النسخة الأولى التجريبية • تعمل بقاعدة بيانات حية ومجانية 100%</div>
+    </div>
+  </footer>
+
+  <!-- Modal 1: Add Auction -->
+  <div id="auctionModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-emerald-100 pb-3">
+        <h3 class="font-extrabold text-lg text-emerald-950">اعرض محصولك في المزاد</h3>
+        <button type="button" data-close-modal="auctionModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="auctionForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">اسم الفلاح</label>
+          <input name="farmer_name" required placeholder="مثلاً: أبو علي" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">عنوان العرض</label>
+          <input name="title" required placeholder="مثلاً: قطفة صباحية ورق فرنسي ناعم" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">الكمية (كغ)</label>
+            <input name="quantity_kg" type="number" min="1" required placeholder="100" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">الصنف</label>
+            <select name="grade" class="w-full px-3 py-2.5 rounded-xl border border-emerald-200 text-sm bg-white">
+              <option value="نخب أول ناعم">نخب أول ناعم</option>
+              <option value="ممتاز مفرود">ممتاز مفرود</option>
+              <option value="نخب ثاني">نخب ثاني</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">السعر المبدئي للكيلو (ل.س)</label>
+            <input name="starting_price" type="number" min="1" required placeholder="15000" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">رقم الواتساب</label>
+            <input name="whatsapp" required placeholder="09xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm" />
+          </div>
+        </div>
+        <button type="submit" id="submitAuctionBtn" class="w-full py-3 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-extrabold text-sm transition">
+          نشر المزاد الآن
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Place Bid -->
+  <div id="bidModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-emerald-100 pb-3">
+        <h3 class="font-extrabold text-lg text-emerald-950">تقديم مزايدة جديدة</h3>
+        <button type="button" data-close-modal="bidModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="bidAuctionSummary" class="p-3 rounded-xl bg-emerald-50 text-xs text-emerald-950 font-semibold"></div>
+      <form id="bidForm" class="space-y-3">
+        <input type="hidden" name="auction_id" id="bidAuctionId" />
+        <input type="hidden" id="bidMinAllowed" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">اسم المعتمد / التاجر</label>
+          <input name="bidder_name" required placeholder="اكتب اسمك..." class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">رقم الواتساب</label>
+          <input name="bidder_whatsapp" required placeholder="09xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">سعرك للكيلو (ل.س)</label>
+          <input name="bid_amount" id="bidAmountInput" type="number" min="1" required class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm font-bold" />
+        </div>
+        <button type="submit" id="submitBidBtn" class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold text-sm transition">
+          تأكيد المزايدة
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Add Market Listing -->
+  <div id="listingModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-emerald-100 pb-3">
+        <h3 class="font-extrabold text-lg text-emerald-950">إضافة إعلان جديد</h3>
+        <button type="button" data-close-modal="listingModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="listingForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">القسم</label>
+          <select name="category" required class="w-full px-3 py-2.5 rounded-xl border border-emerald-200 text-sm bg-white font-semibold">
+            <option value="seedlings">🌱 غراس عنب فرنسي</option>
+            <option value="land">🏞️ أراضي وتضمين وشراكات</option>
+            <option value="workers">🧑‍🌾 عمال قطف وتوضيب</option>
+            <option value="transport">🚚 سيارات نقل وتجميع</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">عنوان الإعلان</label>
+          <input name="title" required placeholder="مثلاً: 500 غرسة عنب فرنسي عمر سنة" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">التفاصيل</label>
+          <textarea name="description" rows="2" placeholder="اكتب تفاصيل مختصرة..." class="w-full px-3.5 py-2 rounded-xl border border-emerald-200 text-sm"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">السعر / الأجرة</label>
+            <input name="price_text" placeholder="مثلاً: حسب الاتفاق" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">المكان</label>
+            <input name="location" value="القرية" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">اسم المعلن</label>
+            <input name="owner_name" required placeholder="الاسم..." class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">رقم الواتساب</label>
+            <input name="whatsapp" required placeholder="09xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm" />
+          </div>
+        </div>
+        <button type="submit" id="submitListingBtn" class="w-full py-3 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-extrabold text-sm transition">
+          نشر الإعلان مجاناً
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://yeqqnmdndyoyxpklfqec.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_SvS_5PNotZ7Q4LkY0sTGUQ_7Zx8sXOY';
+    const LOCAL_STORE_KEY = 'khair_alkarma_preview_data_v1';
+
+    async function sbFetch(endpoint, options = {}) {
+      const headers = {
+        'apikey': SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        ...(SUPABASE_KEY.startsWith('eyJ') ? { 'Authorization': 'Bearer ' + SUPABASE_KEY } : {}),
+        ...(options.headers || {})
+      };
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${endpoint}`, {
+        ...options,
+        headers
+      });
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        throw new Error(errText || `HTTP ${res.status}`);
+      }
+      if (res.status === 204) return null;
+      return res.json();
+    }
+
+    const DEFAULT_PREVIEW_DATA = {
+      prices: [
+        { id: 'p1', agent_name: 'معتمد القرية (نموذج)', region: 'القرية', grade: 'ورق عنب فرنسي نخب أول', price_syp: 18500, trend: 'مرتفع', whatsapp: '0900000000', is_verified: true },
+        { id: 'p2', agent_name: 'تاجر جملة (نموذج)', region: 'الريف المجاور', grade: 'ورق عنب فرنسي ممتاز', price_syp: 17200, trend: 'مستقر', whatsapp: '0900000000', is_verified: true }
+      ],
+      auctions: [
+        { id: 'a1', farmer_name: 'مزارع من القرية (نموذج)', title: 'قطفة صباحية طازجة — ورق ناعم نخب أول', quantity_kg: 120, grade: 'نخب أول ناعم', starting_price: 18000, current_bid: 19000, highest_bidder: 'معتمد شراء', whatsapp: '0900000000', status: 'active' }
+      ],
+      listings: [
+        { id: 'l1', category: 'seedlings', title: 'غراس عنب فرنسي مطعّمة عمر سنة (نموذج)', description: 'جاهزة للزراعة للموسم القادم مع ضمان النجاح.', price_text: 'حسب الاتفاق', owner_name: 'مشتل القرية', whatsapp: '0900000000', location: 'القرية' },
+        { id: 'l2', category: 'workers', title: 'فرقة قطف وتوضيب 6 عمال (نموذج)', description: 'خبرة في قطف الورق الفرنسي دون تمزيق، جاهزون طوال الأسبوع.', price_text: 'باليومية أو بالكيلو', owner_name: 'أبو كريم', whatsapp: '0900000000', location: 'القرية' }
+      ]
+    };
+
+    const state = {
+      liveMode: false,
+      prices: [],
+      auctions: [],
+      listings: [],
+      activeCategory: 'all',
+      ledger: []
+    };
+
+    const CATEGORY_META = {
+      seedlings: { label: 'غراس فرنسية', badge: 'bg-emerald-100 text-emerald-900' },
+      land: { label: 'أراضي وشراكات', badge: 'bg-amber-100 text-amber-900' },
+      workers: { label: 'عمال القطف', badge: 'bg-sky-100 text-sky-900' },
+      transport: { label: 'سيارات النقل', badge: 'bg-purple-100 text-purple-900' }
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatNum(n) {
+      const num = Number(n) || 0;
+      return num.toLocaleString('ar-SY');
+    }
+
+    function formatWhatsAppUrl(phone, text) {
+      let digits = String(phone || '').replace(/[^\d+]/g, '');
+      if (digits.startsWith('09')) digits = '963' + digits.slice(1);
+      else if (digits.startsWith('+')) digits = digits.slice(1);
+      return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type = 'success') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl text-white font-bold shadow-xl text-sm transition-all max-w-[92vw] text-center ${
+        type === 'error' ? 'bg-rose-600' : 'bg-emerald-800'
+      }`;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3500);
+    }
+
+    function setDbStatus(mode, label) {
+      const badge = document.getElementById('dbStatusBadge');
+      if (mode === 'live') {
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>${escapeHtml(label)}</span>`;
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>${escapeHtml(label)}</span>`;
+      }
+    }
+
+    function loadLocalPreviewData() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.prices) && Array.isArray(parsed.auctions) && Array.isArray(parsed.listings)) {
+            return parsed;
+          }
+        }
+      } catch {
+        // ignore storage errors
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_PREVIEW_DATA));
+    }
+
+    function saveLocalPreviewData() {
+      try {
+        localStorage.setItem(LOCAL_STORE_KEY, JSON.stringify({
+          prices: state.prices,
+          auctions: state.auctions,
+          listings: state.listings
+        }));
+      } catch {
+        // ignore storage errors
+      }
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // Render Daily Prices
+    function renderPrices() {
+      const tbody = document.getElementById('pricesTableBody');
+      const query = (document.getElementById('priceSearchInput').value || '').trim().toLowerCase();
+      const grade = document.getElementById('priceGradeFilter').value;
+
+      const filtered = state.prices.filter(row => {
+        const matchQuery = !query ||
+          (row.agent_name || '').toLowerCase().includes(query) ||
+          (row.region || '').toLowerCase().includes(query);
+        const matchGrade = grade === 'all' || (row.grade || '').includes(grade);
+        return matchQuery && matchGrade;
+      });
+
+      document.getElementById('statPrices').textContent = state.prices.length;
+
+      if (!filtered.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-10 px-4 text-center">
+              <div class="text-slate-600 font-bold text-sm">لا توجد أسعار مطابقة حالياً</div>
+              <div class="text-slate-400 text-xs mt-1">يمكن للمشرف إضافة أسعار المعتمدين يومياً من جدول <code class="bg-slate-100 px-1.5 py-0.5 rounded">daily_prices</code> في Supabase لتظهر هنا فوراً.</div>
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(row => {
+        const trendColor = row.trend === 'مرتفع'
+          ? 'text-emerald-700 bg-emerald-50'
+          : row.trend === 'منخفض'
+          ? 'text-rose-700 bg-rose-50'
+          : 'text-slate-700 bg-slate-100';
+        const waUrl = formatWhatsAppUrl(row.whatsapp, `مرحباً ${row.agent_name}، تواصلت معك من منصة خير الكرمة بخصوص سعر ورق العنب (${row.grade}).`);
+        return `
+          <tr class="hover:bg-emerald-50/40 transition">
+            <td class="py-3.5 px-4 font-bold text-emerald-950">
+              <div class="flex items-center gap-1.5">
+                <span>${escapeHtml(row.agent_name)}</span>
+                ${row.is_verified ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">موثّق</span>' : ''}
+              </div>
+            </td>
+            <td class="py-3.5 px-4 text-slate-600">${escapeHtml(row.region)}</td>
+            <td class="py-3.5 px-4 text-slate-700 font-semibold">${escapeHtml(row.grade)}</td>
+            <td class="py-3.5 px-4 font-black text-emerald-800">${formatNum(row.price_syp)} ل.س</td>
+            <td class="py-3.5 px-4">
+              <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold ${trendColor}">${escapeHtml(row.trend)}</span>
+            </td>
+            <td class="py-3.5 px-4 text-center">
+              <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                <span>واتساب</span>
+              </a>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    // Render Auctions
+    function renderAuctions() {
+      const grid = document.getElementById('auctionsGrid');
+      document.getElementById('statAuctions').textContent = state.auctions.length;
+
+      if (!state.auctions.length) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl p-8 text-center border border-emerald-100 space-y-2">
+            <div class="font-bold text-emerald-950">لا توجد مزادات نشطة حالياً</div>
+            <p class="text-xs text-slate-500">كن أول فلاح يعرض محصوله في المزاد بضغطة زر ليتنافس عليه المعتمدون.</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = state.auctions.map(item => {
+        const bestPrice = Math.max(Number(item.current_bid) || 0, Number(item.starting_price) || 0);
+        const waUrl = formatWhatsAppUrl(item.whatsapp, `مرحباً ${item.farmer_name}، بخصوص مزاد "${item.title}" على منصة خير الكرمة.`);
+        return `
+          <article class="bg-white rounded-2xl p-5 card-shadow border border-emerald-100 flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">● مباشر</span>
+                <span class="text-xs font-bold text-slate-500">${escapeHtml(item.grade)}</span>
+              </div>
+              <h3 class="font-extrabold text-base text-emerald-950">${escapeHtml(item.title)}</h3>
+              <div class="text-xs text-slate-600 flex flex-wrap gap-x-4 gap-y-1">
+                <span>الفلاح: <strong class="text-emerald-900">${escapeHtml(item.farmer_name)}</strong></span>
+                <span>الكمية: <strong class="text-emerald-900">${formatNum(item.quantity_kg)} كغ</strong></span>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/70 flex items-center justify-between">
+              <div>
+                <div class="text-[11px] text-amber-900 font-bold">${item.current_bid > 0 ? 'أعلى مزايدة حالية' : 'السعر المبدئي'}</div>
+                <div class="text-lg font-black text-emerald-950">${formatNum(bestPrice)} ل.س <span class="text-xs font-semibold">/ كغ</span></div>
+              </div>
+              <div class="text-left text-[11px] text-slate-600">
+                ${item.highest_bidder ? `المزايد:<br><strong class="text-emerald-900">${escapeHtml(item.highest_bidder)}</strong>` : 'بانتظار أول مزايد'}
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button type="button" data-bid-id="${escapeHtml(item.id)}" class="bid-open-btn flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold text-xs transition">
+                زايد الآن
+              </button>
+              <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs transition">
+                واتساب
+              </a>
+            </div>
+          </article>`;
+      }).join('');
+
+      grid.querySelectorAll('.bid-open-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const auction = state.auctions.find(a => String(a.id) === String(btn.dataset.bidId));
+          if (!auction) return;
+          const minPrice = Math.max(Number(auction.current_bid) || 0, Number(auction.starting_price) || 0) + 100;
+          document.getElementById('bidAuctionId').value = auction.id;
+          document.getElementById('bidMinAllowed').value = minPrice;
+          document.getElementById('bidAmountInput').value = minPrice;
+          document.getElementById('bidAmountInput').min = minPrice;
+          document.getElementById('bidAuctionSummary').textContent =
+            `${auction.title} (${formatNum(auction.quantity_kg)} كغ) — يجب أن تكون المزايدة أعلى من ${formatNum(minPrice - 100)} ل.س`;
+          openModal('bidModal');
+        });
+      });
+    }
+
+    // Render Market Listings
+    function renderListings() {
+      const grid = document.getElementById('listingsGrid');
+      document.getElementById('statListings').textContent = state.listings.length;
+
+      const filtered = state.activeCategory === 'all'
+        ? state.listings
+        : state.listings.filter(item => item.category === state.activeCategory);
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl p-8 text-center border border-emerald-100 space-y-2">
+            <div class="font-bold text-emerald-950">لا توجد إعلانات في هذا القسم بعد</div>
+            <p class="text-xs text-slate-500">اضغط «أضف إعلاناً مجاناً» لنشر أول إعلان للغراس أو الأراضي أو عمال القطف أو النقل.</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const meta = CATEGORY_META[item.category] || { label: 'إعلان', badge: 'bg-slate-100 text-slate-800' };
+        const waUrl = formatWhatsAppUrl(item.whatsapp, `مرحباً ${item.owner_name}، رأيت إعلانك "${item.title}" على منصة خير الكرمة.`);
+        return `
+          <article class="bg-white rounded-2xl p-5 card-shadow border border-emerald-100 flex flex-col justify-between space-y-3">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${meta.badge}">${meta.label}</span>
+                <span class="text-xs text-slate-500 font-semibold">${escapeHtml(item.location || 'القرية')}</span>
+              </div>
+              <h3 class="font-extrabold text-base text-emerald-950">${escapeHtml(item.title)}</h3>
+              ${item.description ? `<p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(item.description)}</p>` : ''}
+            </div>
+            <div class="pt-3 border-t border-emerald-50 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-extrabold text-emerald-800">${escapeHtml(item.price_text || 'حسب الاتفاق')}</div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(item.owner_name)}</div>
+              </div>
+              <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition">
+                تواصل واتساب
+              </a>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    // Load Data (Live Supabase first, clean Local Preview fallback when offline/preview)
+    async function loadAllData() {
+      try {
+        const [pricesData, auctionsData, listingsData] = await Promise.all([
+          sbFetch('daily_prices?select=*&order=price_syp.desc'),
+          sbFetch('auctions?select=*&status=eq.active&order=created_at.desc'),
+          sbFetch('market_listings?select=*&order=created_at.desc')
+        ]);
+
+        state.liveMode = true;
+        state.prices = pricesData || [];
+        state.auctions = auctionsData || [];
+        state.listings = listingsData || [];
+        setDbStatus('live', 'متصل بقاعدة البيانات');
+      } catch {
+        state.liveMode = false;
+        const local = loadLocalPreviewData();
+        state.prices = local.prices;
+        state.auctions = local.auctions;
+        state.listings = local.listings;
+        setDbStatus('preview', 'وضع المعاينة التفاعلية');
+      }
+      renderPrices();
+      renderAuctions();
+      renderListings();
+    }
+
+    // Free Weather (Open-Meteo with graceful fallback)
+    async function loadWeather() {
+      try {
+        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=35.59&longitude=36.04&current=temperature_2m,relative_humidity_2m,wind_speed_10m&timezone=auto');
+        if (!res.ok) throw new Error('weather');
+        const data = await res.json();
+        const t = Math.round(data.current.temperature_2m);
+        const h = Math.round(data.current.relative_humidity_2m);
+        document.getElementById('weatherTemp').textContent = `${t}°C`;
+        let tip = `رطوبة ${h}% • طقس مناسب للعمل`;
+        if (h >= 75) tip = `رطوبة ${h}% • راقب الفطريات والبياض`;
+        else if (t >= 33) tip = `حر مرتفع • يُفضّل القطف باكراً`;
+        document.getElementById('weatherTip').textContent = tip;
+      } catch {
+        document.getElementById('weatherTemp').textContent = '21°C';
+        document.getElementById('weatherTip').textContent = 'معتدل • مناسب للقطف (معاينة)';
+      }
+    }
+
+    // Farmer Private Ledger (localStorage)
+    function loadLedger() {
+      try {
+        const raw = localStorage.getItem('khair_alkarma_ledger');
+        state.ledger = raw ? JSON.parse(raw) : [];
+      } catch {
+        state.ledger = [];
+      }
+      renderLedger();
+    }
+
+    function saveLedger() {
+      try {
+        localStorage.setItem('khair_alkarma_ledger', JSON.stringify(state.ledger));
+      } catch {
+        // ignore storage errors
+      }
+    }
+
+    function renderLedger() {
+      let income = 0;
+      let expense = 0;
+      state.ledger.forEach(item => {
+        if (item.type === 'income') income += item.amount;
+        else expense += item.amount;
+      });
+
+      document.getElementById('ledgerTotalIncome').textContent = `${formatNum(income)} ل.س`;
+      document.getElementById('ledgerTotalExpense').textContent = `${formatNum(expense)} ل.س`;
+      document.getElementById('ledgerNetProfit').textContent = `${formatNum(income - expense)} ل.س`;
+
+      const listEl = document.getElementById('ledgerList');
+      if (!state.ledger.length) {
+        listEl.innerHTML = '<div class="text-center text-slate-400 text-sm py-6">لا توجد عمليات مسجلة بعد. ابدأ بتسجيل أول بيع أو مصروف.</div>';
+        return;
+      }
+
+      listEl.innerHTML = state.ledger.map(item => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl border ${item.type === 'income' ? 'bg-emerald-50/40 border-emerald-100' : 'bg-rose-50/40 border-rose-100'}">
+          <div>
+            <div class="font-bold text-sm text-slate-800">${escapeHtml(item.note)}</div>
+            <div class="text-[11px] text-slate-400">${escapeHtml(item.date)}</div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="font-extrabold text-sm ${item.type === 'income' ? 'text-emerald-700' : 'text-rose-600'}">
+              ${item.type === 'income' ? '+' : '-'}${formatNum(item.amount)} ل.س
+            </span>
+            <button type="button" data-del-ledger="${item.id}" class="del-ledger-btn text-slate-400 hover:text-rose-600 text-xs font-bold px-2 py-1 rounded-lg hover:bg-rose-50">حذف</button>
+          </div>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('.del-ledger-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.ledger = state.ledger.filter(x => String(x.id) !== btn.dataset.delLedger);
+          saveLedger();
+          renderLedger();
+        });
+      });
+    }
+
+    // Event Bindings
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) window.lucide.createIcons();
+
+      // Navigation smooth scroll
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById('sec-' + btn.dataset.nav);
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      document.getElementById('brandHomeBtn').addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      document.getElementById('heroPricesBtn').addEventListener('click', () => {
+        document.getElementById('sec-prices').scrollIntoView({ behavior: 'smooth' });
+      });
+      document.getElementById('heroAddAuctionBtn').addEventListener('click', () => openModal('auctionModal'));
+      document.getElementById('openAuctionModalBtn').addEventListener('click', () => openModal('auctionModal'));
+      document.getElementById('heroAddListingBtn').addEventListener('click', () => openModal('listingModal'));
+      document.getElementById('openListingModalBtn').addEventListener('click', () => openModal('listingModal'));
+
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+      });
+
+      // Close modal on backdrop click or Escape key
+      ['auctionModal', 'bidModal', 'listingModal'].forEach(id => {
+        const modal = document.getElementById(id);
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeModal(id);
+        });
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          ['auctionModal', 'bidModal', 'listingModal'].forEach(closeModal);
+        }
+      });
+
+      document.getElementById('refreshAllBtn').addEventListener('click', () => {
+        showToast('تم تحديث البيانات');
+        loadAllData();
+      });
+
+      document.getElementById('priceSearchInput').addEventListener('input', renderPrices);
+      document.getElementById('priceGradeFilter').addEventListener('change', renderPrices);
+
+      // Market Category Tabs
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeCategory = btn.dataset.cat;
+          document.querySelectorAll('.cat-btn').forEach(b => {
+            b.classList.remove('tab-active');
+            b.classList.add('bg-white', 'text-emerald-900');
+          });
+          btn.classList.add('tab-active');
+          btn.classList.remove('bg-white', 'text-emerald-900');
+          renderListings();
+        });
+      });
+
+      // Submit Auction
+      document.getElementById('auctionForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const submitBtn = document.getElementById('submitAuctionBtn');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'جاري النشر...';
+        const fd = new FormData(e.target);
+        const payload = {
+          farmer_name: fd.get('farmer_name').trim(),
+          title: fd.get('title').trim(),
+          quantity_kg: Number(fd.get('quantity_kg')),
+          grade: fd.get('grade'),
+          starting_price: Number(fd.get('starting_price')),
+          whatsapp: fd.get('whatsapp').trim()
+        };
+        try {
+          if (state.liveMode) {
+            await sbFetch('auctions', {
+              method: 'POST',
+              headers: { 'Prefer': 'return=minimal' },
+              body: JSON.stringify(payload)
+            });
+            await loadAllData();
+          } else {
+            state.auctions.unshift({
+              id: 'local-' + Date.now(),
+              ...payload,
+              current_bid: 0,
+              highest_bidder: null,
+              status: 'active'
+            });
+            saveLocalPreviewData();
+            renderAuctions();
+          }
+          e.target.reset();
+          closeModal('auctionModal');
+          showToast('تم نشر مزادك بنجاح!');
+        } catch {
+          showToast('تعذر النشر المباشر، يرجى المحاولة مرة أخرى', 'error');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'نشر المزاد الآن';
+        }
+      });
+
+      // Submit Bid
+      document.getElementById('bidForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const minAllowed = Number(document.getElementById('bidMinAllowed').value) || 1;
+        const fd = new FormData(e.target);
+        const bidAmount = Number(fd.get('bid_amount'));
+        if (bidAmount < minAllowed) {
+          return showToast(`يجب أن يكون سعرك ${formatNum(minAllowed)} ل.س أو أكثر`, 'error');
+        }
+        const submitBtn = document.getElementById('submitBidBtn');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'جاري التسجيل...';
+        const auctionId = fd.get('auction_id');
+        const bidderName = fd.get('bidder_name').trim();
+        try {
+          if (state.liveMode) {
+            await sbFetch('auction_bids', {
+              method: 'POST',
+              headers: { 'Prefer': 'return=minimal' },
+              body: JSON.stringify({
+                auction_id: auctionId,
+                bidder_name: bidderName,
+                bidder_whatsapp: fd.get('bidder_whatsapp').trim(),
+                bid_amount: bidAmount
+              })
+            });
+            await loadAllData();
+          } else {
+            const target = state.auctions.find(a => String(a.id) === String(auctionId));
+            if (target) {
+              target.current_bid = bidAmount;
+              target.highest_bidder = bidderName;
+            }
+            saveLocalPreviewData();
+            renderAuctions();
+          }
+          e.target.reset();
+          closeModal('bidModal');
+          showToast('تم تسجيل مزايدتك وتحديث أعلى سعر!');
+        } catch {
+          showToast('تعذر تسجيل المزايدة، حاول مرة أخرى', 'error');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'تأكيد المزايدة';
+        }
+      });
+
+      // Submit Market Listing
+      document.getElementById('listingForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const submitBtn = document.getElementById('submitListingBtn');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'جاري النشر...';
+        const fd = new FormData(e.target);
+        const payload = {
+          category: fd.get('category'),
+          title: fd.get('title').trim(),
+          description: (fd.get('description') || '').trim(),
+          price_text: (fd.get('price_text') || '').trim() || 'حسب الاتفاق',
+          location: (fd.get('location') || '').trim() || 'القرية',
+          owner_name: fd.get('owner_name').trim(),
+          whatsapp: fd.get('whatsapp').trim()
+        };
+        try {
+          if (state.liveMode) {
+            await sbFetch('market_listings', {
+              method: 'POST',
+              headers: { 'Prefer': 'return=minimal' },
+              body: JSON.stringify(payload)
+            });
+            await loadAllData();
+          } else {
+            state.listings.unshift({ id: 'local-' + Date.now(), ...payload });
+            saveLocalPreviewData();
+            renderListings();
+          }
+          e.target.reset();
+          closeModal('listingModal');
+          showToast('تم نشر إعلانك بنجاح!');
+        } catch {
+          showToast('تعذر نشر الإعلان، حاول مرة أخرى', 'error');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'نشر الإعلان مجاناً';
+        }
+      });
+
+      // Submit Ledger Entry
+      document.getElementById('ledgerForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const type = e.target.querySelector('input[name="entryType"]:checked').value;
+        const note = document.getElementById('ledgerNote').value.trim();
+        const amount = Number(document.getElementById('ledgerAmount').value);
+        if (!note || amount <= 0) return;
+        state.ledger.unshift({
+          id: Date.now(),
+          type,
+          note,
+          amount,
+          date: new Date().toLocaleDateString('ar-SY')
+        });
+        saveLedger();
+        renderLedger();
+        e.target.reset();
+        showToast('تم الحفظ في دفتر حساباتك');
+      });
+
+      loadLedger();
+      loadAllData();
+      loadWeather();
+    });
+  </script>
+</body>
+</html>
